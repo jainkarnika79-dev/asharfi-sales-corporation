@@ -1,4 +1,4 @@
-// Vercel serverless function for ASC Virtual Tailor.
+// Vercel serverless function for ASC Virtual Tailor. Cloudfare AI
 // Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel Project Settings -> Environment Variables.
 const recentRequests = new Map();
 const MAX_IMAGE_CHARS = 3_200_000;
