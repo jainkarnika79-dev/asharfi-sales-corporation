@@ -91,16 +91,23 @@ export default async function handler(req, res) {
       return reply(res, response.status === 429 ? 429 : 502, { error: detail });
     }
 
-    const imageBuffer = Buffer.from(await response.arrayBuffer());
-    if (!imageBuffer.length) {
-      return reply(res, 502, { error: "Cloudflare returned an empty image. Please try again with clearer photographs." });
-    }
 
-    recentRequests.set(ip, [...recent, now]);
-    return reply(res, 200, {
-      imageBase64: imageBuffer.toString("base64"),
-      mimeType: response.headers.get("content-type") || "image/png"
-    });
+const result = await response.json().catch(() => null);
+const imageBase64 = result?.result?.image;
+
+if (!imageBase64) {
+  return reply(res, 502, {
+    error: "Cloudflare did not return an image. Please try again."
+  });
+}
+
+recentRequests.set(ip, [...recent, now]);
+
+return reply(res, 200, {
+  imageBase64,
+  mimeType: "image/jpeg"
+});
+
   } catch (error) {
     return reply(res, 500, { error: "A connection error interrupted image generation. Please try again." });
   }
